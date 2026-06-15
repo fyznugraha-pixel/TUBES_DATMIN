@@ -22,6 +22,7 @@ app = Flask(__name__)
 # =====================================================
 
 label_indonesia = {
+    # Format kolom asli dataset
     "Admission grade": "Nilai Seleksi Masuk Kampus (0-100)",
     "Previous qualification (grade)": "Nilai Pendidikan Sebelumnya / Nilai Sekolah (0-100)",
     "Age at enrollment": "Usia Saat Masuk Kuliah",
@@ -31,7 +32,19 @@ label_indonesia = {
     "Curricular units 1st sem (grade)": "Nilai Rata-rata Semester 1 (0-100)",
     "Curricular units 2nd sem (enrolled)": "Jumlah Mata Kuliah Diambil Semester 2",
     "Curricular units 2nd sem (approved)": "Jumlah Mata Kuliah Lulus Semester 2",
-    "Curricular units 2nd sem (grade)": "Nilai Rata-rata Semester 2 (0-100)"
+    "Curricular units 2nd sem (grade)": "Nilai Rata-rata Semester 2 (0-100)",
+
+    # Format kolom hasil cleaning / underscore dari notebook baru
+    "Admission_grade": "Nilai Seleksi Masuk Kampus (0-100)",
+    "Previous_qualification_grade": "Nilai Pendidikan Sebelumnya / Nilai Sekolah (0-100)",
+    "Age_at_enrollment": "Usia Saat Masuk Kuliah",
+    "Tuition_fees_up_to_date": "Status Pembayaran UKT",
+    "Curricular_units_1st_sem_enrolled": "Jumlah Mata Kuliah Diambil Semester 1",
+    "Curricular_units_1st_sem_approved": "Jumlah Mata Kuliah Lulus Semester 1",
+    "Curricular_units_1st_sem_grade": "Nilai Rata-rata Semester 1 (0-100)",
+    "Curricular_units_2nd_sem_enrolled": "Jumlah Mata Kuliah Diambil Semester 2",
+    "Curricular_units_2nd_sem_approved": "Jumlah Mata Kuliah Lulus Semester 2",
+    "Curricular_units_2nd_sem_grade": "Nilai Rata-rata Semester 2 (0-100)"
 }
 
 label_prediksi = {
@@ -121,15 +134,24 @@ for index, feature in enumerate(loaded_features):
 
 score_0_100_to_200_features = [
     "Admission grade",
-    "Previous qualification (grade)"
+    "Previous qualification (grade)",
+    "Admission_grade",
+    "Previous_qualification_grade"
 ]
 
 score_0_100_to_20_features = [
     "Curricular units 1st sem (grade)",
-    "Curricular units 2nd sem (grade)"
+    "Curricular units 2nd sem (grade)",
+    "Curricular_units_1st_sem_grade",
+    "Curricular_units_2nd_sem_grade"
 ]
 
 score_input_features = score_0_100_to_200_features + score_0_100_to_20_features
+
+tuition_fee_features = [
+    "Tuition fees up to date",
+    "Tuition_fees_up_to_date"
+]
 
 def convert_user_input_to_model_value(feature_name, raw_value):
     value = float(raw_value)
@@ -1601,7 +1623,7 @@ FORM_TEMPLATE = """
                         <div class="form-group">
                             <label for="{{ item.input_name }}">{{ item.label }}</label>
 
-                            {% if item.feature == "Tuition fees up to date" %}
+                            {% if item.feature in tuition_fee_features %}
                             {% set selected_val = submitted_values.get(item.input_name, '') %}
 
                             <div class="custom-select" data-select>
@@ -2031,6 +2053,7 @@ def home():
         feature_rows=feature_rows,
         total_features=len(loaded_features),
         score_input_features=score_input_features,
+        tuition_fee_features=tuition_fee_features,
         prediction=None,
         probabilities=None,
         prediction_description=None,
@@ -2059,7 +2082,7 @@ def predict():
 
             display_value = raw_value
 
-            if item["feature"] == "Tuition fees up to date":
+            if item["feature"] in tuition_fee_features:
                 if raw_value == "1":
                     display_value = "Sudah Bayar"
                 elif raw_value == "0":
@@ -2093,6 +2116,7 @@ def predict():
             feature_rows=feature_rows,
             total_features=len(loaded_features),
             score_input_features=score_input_features,
+            tuition_fee_features=tuition_fee_features,
             prediction=prediction,
             probabilities=probabilities,
             prediction_description=prediction_description,
@@ -2108,6 +2132,7 @@ def predict():
             feature_rows=feature_rows,
             total_features=len(loaded_features),
             score_input_features=score_input_features,
+            tuition_fee_features=tuition_fee_features,
             prediction=None,
             probabilities=None,
             prediction_description=None,
